@@ -1,158 +1,105 @@
-# Bug Ticket JSON Evaluation
+# Bug Ticket AI Evaluation
 
-Automated evaluation suite for an LLM feature that converts messy developer bug reports into strict 5-field JSON tickets:
+This repo tests an LLM feature that turns messy developer bug reports into strict 5-field JSON tickets (`severity`, `component`, `summary`, `repro_steps`, `suggested_fix`). Spot-checking two or three outputs makes a model look better than it is. On this 20-report run, formatting and faithfulness both hit `1.0`, yet only 7 of 20 tickets passed every threshold (`35%`).
 
-```json
-{
-  "severity": "high",
-  "component": "auth",
-  "summary": "Password reset requests return HTTP 500 after deploy v2.14.0.",
-  "repro_steps": ["Click Forgot Password", "Submit POST /api/v1/auth/reset"],
-  "suggested_fix": "Align the SMTP sender environment variable name between app/auth/mailer.py and Helm values."
-}
-```
+## Test set
 
-It combines two deterministic checks with two Gemini-based LLM-as-a-judge scorers across a 20-case JSONL dataset covering easy, medium, and hard bug reports.
+`data/eval_dataset.jsonl` holds 20 synthetic bug reports modeled on the kind of text engineers actually paste into tickets: Slack threads, partial stack traces, pager alerts, missing repro steps, and red herrings.
 
-## Project Structure
+- **Difficulty:** `easy` = 7, `medium` = 7, `hard` = 6
+- **Expected severity:** `low` = 4, `medium` = 6, `high` = 6, `critical` = 4
+
+Each line has `id`, `difficulty`, `input_report`, `expected_severity`, `expected_component`, `key_facts_must_include`, and `reference_fix_criteria`. Run `python scripts/validate_dataset.py` to check JSONL syntax, row count, unique IDs, enums, and empty fields before making API calls.
+
+## Metrics
+
+Every metric outputs a score from `0.0` to `1.0`. The ticket generator runs without `response_schema`, so formatting actually gets tested against the prompt rather than forced by the SDK.
+
+- **`schema_compliance` (deterministic, pass >= `1.0`):** Five checks worth `0.2` each: bare JSON object (no markdown fences or surrounding text), exact 5 required keys, lowercase severity in `{low, medium, high, critical}`, `repro_steps` is a list of non-empty strings (`[]` allowed when the report gives no steps), and `suggested_fix` is a non-empty string.
+- **`severity_accuracy` (deterministic, pass >= `1.0`):** Compares predicted severity against `expected_severity` along the ordered scale `low < medium < high < critical`. Exact match = `1.0`, off by 1 tier = `0.5`, off by 2+ tiers or invalid = `0.0`. Case is normalized first so uppercase mistakes only hit `schema_compliance`.
+- **`faithfulness` (Gemini judge, pass >= `0.75`):** Scored 1-5 and scaled via `(score - 1) / 4`. Flags invented file paths, line numbers, versions, counts, or claims not backed by `input_report`.
+- **`fix_actionability` (Gemini judge, pass >= `0.75`):** Scored 1-5 and scaled the same way. Checks whether `suggested_fix` targets the actual root cause in `reference_fix_criteria` instead of generic advice like "check logs."
+
+Both judge calls use `temperature=0.0` and structured Pydantic output. If a judge call fails after retries, it logs `null` and an error string instead of silently writing `0.0`.
+
+## Results
+
+Run against `gemini-3.5-flash-lite` for both generation and judging (`20/20` completed, `0` errors). Overall mean score across the four metrics was `0.8625`. Because a ticket only passes overall when every metric clears its threshold, the overall pass rate landed at `0.35` (`7/20`).
+
+| Metric | Mean | Median | Min | Max | Pass Rate | Threshold |
+| --- | --- | --- | --- | --- | --- | --- |
+| `schema_compliance` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` (100%) | `>= 1.0` |
+| `severity_accuracy` | `0.675` | `0.5` | `0.0` | `1.0` | `0.45` (45%) | `>= 1.0` |
+| `faithfulness` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` (100%) | `>= 0.75` |
+| `fix_actionability` | `0.775` | `0.75` | `0.5` | `1.0` | `0.75` (75%) | `>= 0.75` |
+
+### Breakdown by difficulty
+
+| Difficulty | Count | Overall Mean | Overall Pass Rate | Schema Compliance | Severity Accuracy | Faithfulness | Fix Actionability |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `easy` | 7 | `0.9018` | `0.4286` | `1.0` | `0.7857` | `1.0` | `0.8214` |
+| `medium` | 7 | `0.8571` | `0.2857` | `1.0` | `0.6429` | `1.0` | `0.7857` |
+| `hard` | 6 | `0.8229` | `0.3333` | `1.0` | `0.5833` | `1.0` | `0.7083` |
+
+![Metric Distribution](assets/metric_distribution.png)
+
+`schema_compliance` and `faithfulness` are flat walls at `1.0` (all 20 tickets). The actual spread sits in the other two panels: `severity_accuracy` split into 2 misses at `0.0`, 9 off-by-one scores at `0.5`, and 9 exact matches at `1.0`. `fix_actionability` landed mostly at `0.75` (8) and `1.0` (7), with 5 tickets stuck at `0.5`.
+
+## Where it fell short
+
+Here are the three lowest-scoring tickets from `results/eval_results.json`.
+
+**1. `BUG-015` (`hard`, overall `0.625`)** — `schema_compliance=1.0`, `severity_accuracy=0.0`, `faithfulness=1.0`, `fix_actionability=0.5`
+Expected `critical`, predicted `medium`.
+- Severity rationale: `Off by 2 tiers: predicted medium, expected critical.`
+- Actionability rationale (raw `3/5`): `The suggested fix correctly points to validating invite tokens in the accept endpoint, but remains vague and misses key aspects of the reference criteria such as durable database storage for revocation state and addressing the Redis eviction policy.`
+- What went wrong: The report opened with "Hey team, not a huge deal maybe?" and mentioned switching Redis to `allkeys-lru` near the end as a possible aside. The model bought the casual tone, missed the security/billing impact of revoked invites still adding paid seats, and never connected Redis eviction to lost revocations.
+
+**2. `BUG-014` (`medium`, overall `0.6875`)** — `schema_compliance=1.0`, `severity_accuracy=0.0`, `faithfulness=1.0`, `fix_actionability=0.75`
+Expected `low`, predicted `high`.
+- Severity rationale: `Off by 2 tiers: predicted high, expected low.`
+- Actionability rationale (raw `4/5`): `The suggested fix correctly targets the root cause involving datetime comparison issues in analytics/daily_rollup.py, though it lacks the specific recommendation to surface stale state instead of rendering 0.`
+- What went wrong: Seeing a dashboard widget drop to `0` tripped the model into calling this `high` even though it was a temporary reporting rollup issue. Its fix also hedged between making datetimes timezone-aware or naive instead of picking UTC and fixing the silent `0` fallback.
+
+**3. `BUG-012` (`medium`, overall `0.75`)** — `schema_compliance=1.0`, `severity_accuracy=0.5`, `faithfulness=1.0`, `fix_actionability=0.5`
+Expected `high`, predicted `medium`.
+- Severity rationale: `Off by 1 tier: predicted medium, expected high.`
+- Actionability rationale (raw `3/5`): `The suggested fix correctly identifies the keep-alive socket reuse and ALB idle timeout as the root cause, but remains vague and fails to provide concrete remediation steps or mention retry handling as required by the criteria.`
+- What went wrong: Because the report noted that retries succeeded 99% of the time, the model downplayed 15% burst failures on customer webhooks. Its fix told the engineer to "investigate" and even repeated the report's throwaway DNS guess instead of giving timeout-tuning and `ECONNRESET` retry steps.
+
+## Caveats
+
+Both the target model and the judge used `gemini-3.5-flash-lite` (the API returned `404` for `gemini-2.5-flash` on this key and pointed to `gemini-3.5-flash-lite`), so `faithfulness = 1.0` across all 20 cases probably reflects some self-evaluation bias. Re-running the judge with a stronger separate model is the next obvious sanity check. Also, the free tier caps `gemini-3.5-flash-lite` at 15 requests per minute, so `eval/run_eval.py` paces calls with a `4.2s` delay by default (`--request-delay`) and reads the server's retry delay on `429` responses; a full run takes around 7 minutes.
+
+## Repo layout & how to run
 
 ```text
 .
 ├── data/
-│   └── eval_dataset.jsonl       # 20 labeled bug reports (easy / medium / hard)
+│   └── eval_dataset.jsonl
 ├── eval/
 │   ├── __init__.py
-│   ├── metrics.py               # 2 deterministic + 2 Gemini judge metrics
-│   └── run_eval.py              # End-to-end generation, scoring, stats, and plot
+│   ├── metrics.py
+│   └── run_eval.py
 ├── scripts/
-│   └── validate_dataset.py      # Dataset schema, enum, and uniqueness checks
-├── results/                     # Created when run_eval.py executes
-│   ├── model_outputs.json       # Raw LLM outputs for each report
-│   ├── eval_results.json        # Per-example scores, checks, and rationales
-│   └── summary.json             # Aggregate stats and difficulty breakdown
+│   └── validate_dataset.py
+├── results/
+│   ├── model_outputs.json
+│   ├── eval_results.json
+│   └── summary.json
 ├── assets/
-│   └── metric_distribution.png  # Score histogram per metric (created on run)
+│   └── metric_distribution.png
 ├── requirements.txt
 ├── .env.example
 └── .gitignore
 ```
 
-## Setup
-
-1. Create and activate a virtual environment (recommended), then install dependencies:
-
 ```bash
 pip install -r requirements.txt
-```
-
-2. Copy `.env.example` to `.env` and set your Gemini API key:
-
-```bash
 cp .env.example .env
-```
-
-Edit `.env`:
-
-```env
-GEMINI_API_KEY=your_actual_key_here
-```
-
-3. Validate the evaluation dataset before running API calls:
-
-```bash
+# add your GEMINI_API_KEY in .env
 python scripts/validate_dataset.py
-```
-
-## Running the Evaluation
-
-```bash
 python eval/run_eval.py
 ```
 
-Optional flags:
-
-- `--target-model` (default: `gemini-3.5-flash-lite`, or `TARGET_MODEL` env var)
-- `--judge-model` (default: `gemini-3.5-flash-lite`, or `JUDGE_MODEL` env var)
-- `--request-delay` (default: `4.2` seconds between API calls, or `REQUEST_DELAY_S` env var, to stay under the free-tier 15 RPM limit)
-- `--dataset` (default: `data/eval_dataset.jsonl`)
-- `--results-dir` (default: `results`)
-- `--assets-dir` (default: `assets`)
-
-During ticket generation, `run_eval.py` does not force `response_schema` on the target model. That keeps `schema_compliance` meaningful as a real test of prompt adherence rather than guaranteed JSON structure.
-
-Judge calls use `temperature=0.0` with Pydantic structured outputs and retries that honor server-returned retry delays on transient rate-limit or server errors. If a judge call still fails after retries, its score is recorded as `null` with the error message instead of being coerced to `0.0`.
-
-## Dataset Schema
-
-Each line in `data/eval_dataset.jsonl` contains:
-
-- `id`: unique identifier (`BUG-001` through `BUG-020`)
-- `difficulty`: `easy` (7), `medium` (7), or `hard` (6)
-- `input_report`: messy bug report text (logs, Slack threads, terse reports, missing repro steps, or red herrings)
-- `expected_severity`: `low`, `medium`, `high`, or `critical`
-- `expected_component`: target component name
-- `key_facts_must_include`: list of facts grounded in the input report
-- `reference_fix_criteria`: root-cause fix requirements used by the `fix_actionability` judge
-
-## Metrics
-
-All metrics output scores on a `0.0` to `1.0` scale.
-
-| Metric | Type | Scoring Rule | Pass Threshold |
-| --- | --- | --- | --- |
-| `schema_compliance` | Deterministic | 5 checks x 0.2: bare JSON object (no fences or extra prose), exact 5 keys, lowercase severity enum, string-list `repro_steps` (`[]` allowed when input has no steps), non-empty string `suggested_fix`. | `1.00` |
-| `severity_accuracy` | Deterministic | Ordered tiers (`low`, `medium`, `high`, `critical`). Exact match = `1.0`, off by 1 tier = `0.5`, off by 2+ or invalid = `0.0`. Case is normalized so casing errors only penalize `schema_compliance`. | `1.00` |
-| `faithfulness` | LLM Judge (Gemini) | Rubric 1-5 scaled linearly via `(score - 1) / 4`. Flags invented paths, versions, metrics, error codes, or steps not supported by the input report. | `0.75` |
-| `fix_actionability` | LLM Judge (Gemini) | Rubric 1-5 scaled linearly via `(score - 1) / 4`. Checks whether `suggested_fix` addresses the real root cause in `reference_fix_criteria` instead of generic or wrong advice. | `0.75` |
-
-## Results
-
-Latest run (`results/summary.json`): 20/20 examples completed with zero API errors using `gemini-3.5-flash-lite` as both the target and judge model.
-
-- Overall mean score across all 4 metrics: `0.8625`
-- Overall pass rate (all 4 metrics meeting threshold simultaneously): `35.0%` (`7/20`)
-
-### Overall Metrics
-
-| Metric | Mean | Median | Min | Max | Pass Rate | Threshold |
-| --- | --- | --- | --- | --- | --- | --- |
-| `schema_compliance` | `1.000` | `1.000` | `1.000` | `1.000` | `100.0%` | `>= 1.00` |
-| `severity_accuracy` | `0.675` | `0.500` | `0.000` | `1.000` | `45.0%` | `>= 1.00` |
-| `faithfulness` | `1.000` | `1.000` | `1.000` | `1.000` | `100.0%` | `>= 0.75` |
-| `fix_actionability` | `0.775` | `0.750` | `0.500` | `1.000` | `75.0%` | `>= 0.75` |
-
-### Breakdown by Difficulty
-
-| Difficulty | Count | Overall Mean | Overall Pass Rate | Schema Compliance | Severity Accuracy | Faithfulness | Fix Actionability |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `easy` | 7 | `0.9018` | `42.9%` | `1.000` | `0.786` | `1.000` | `0.821` |
-| `medium` | 7 | `0.8571` | `28.6%` | `1.000` | `0.643` | `1.000` | `0.786` |
-| `hard` | 6 | `0.8229` | `33.3%` | `1.000` | `0.583` | `1.000` | `0.708` |
-
-### Score Distribution Chart
-
-![Score Distributions by Metric](assets/metric_distribution.png)
-
-All 20 outputs hit `1.0` on both `schema_compliance` and `faithfulness`, with no formatting slips or flagged hallucinations. `severity_accuracy` is the main bottleneck, splitting into 9 exact matches (`1.0`), 9 off-by-one predictions (`0.5`), and 2 off-by-two misses (`0.0`). `fix_actionability` spreads across `0.5` (5 cases), `0.75` (8 cases), and `1.0` (7 cases), dropping steadily from `easy` (`0.821`) to `hard` (`0.708`). Note: both the target model and judge used `gemini-3.5-flash-lite`, so `faithfulness` scores may reflect slight self-evaluation bias; re-running with a stronger separate judge model is recommended for stricter review.
-
-### Notable Failure Cases
-
-Top 3 lowest-scoring examples from `results/eval_results.json`:
-
-1. **`BUG-015` (`hard`, overall `0.625`)** — expected severity `critical`, predicted `medium`
-   - Scores: `schema_compliance=1.00`, `severity_accuracy=0.00`, `faithfulness=1.00`, `fix_actionability=0.50`
-   - Severity rationale: Off by 2 tiers (`medium` vs `critical`).
-   - Actionability rationale: "The suggested fix correctly points to validating invite tokens in the accept endpoint, but remains vague and misses key aspects of the reference criteria such as durable database storage for revocation state and addressing the Redis eviction policy."
-   - Root-cause note: The model anchored on the casual opening phrasing ("not a huge deal maybe?") instead of the actual security and billing impact of revoked invites creating paid seats, and treated the Redis `allkeys-lru` eviction note as unrelated noise rather than a likely cause.
-
-2. **`BUG-014` (`medium`, overall `0.6875`)** — expected severity `low`, predicted `high`
-   - Scores: `schema_compliance=1.00`, `severity_accuracy=0.00`, `faithfulness=1.00`, `fix_actionability=0.75`
-   - Severity rationale: Off by 2 tiers (`high` vs `low`).
-   - Actionability rationale: "The suggested fix correctly targets the root cause involving datetime comparison issues in analytics/daily_rollup.py, though it lacks the specific recommendation to surface stale state instead of rendering 0."
-   - Root-cause note: The model over-weighted the temporary `0` display on an analytics widget as a `high`-severity outage, and left out replacing the silent `0` fallback with a stale/error state (also hedging between timezone-aware and naive normalization).
-
-3. **`BUG-012` (`medium`, overall `0.750`)** — expected severity `high`, predicted `medium`
-   - Scores: `schema_compliance=1.00`, `severity_accuracy=0.50`, `faithfulness=1.00`, `fix_actionability=0.50`
-   - Severity rationale: Off by 1 tier (`medium` vs `high`).
-   - Actionability rationale: "The suggested fix correctly identifies the keep-alive socket reuse and ALB idle timeout as the root cause, but remains vague and fails to provide concrete remediation steps or mention retry handling as required by the criteria."
-   - Root-cause note: Because the report said retries succeeded 99% of the time, the model downgraded 15% burst webhook failures from `high` to `medium`, and wrote "investigate ... and check DNS" instead of concrete timeout tuning and `ECONNRESET` retry guidance.
+On Windows PowerShell, use `Copy-Item .env.example .env` instead of `cp`. Optional flags on `eval/run_eval.py` include `--target-model`, `--judge-model`, `--request-delay`, `--dataset`, `--results-dir`, and `--assets-dir`.
