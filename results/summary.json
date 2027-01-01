@@ -1,0 +1,201 @@
+{
+  "target_model": "gemini-3.5-flash-lite",
+  "judge_model": "gemini-3.5-flash-lite",
+  "total_examples": 20,
+  "pass_thresholds": {
+    "schema_compliance": 1.0,
+    "severity_accuracy": 1.0,
+    "faithfulness": 0.75,
+    "fix_actionability": 0.75
+  },
+  "overall": {
+    "num_examples": 20,
+    "overall_mean_score": 0.8625,
+    "overall_pass_rate": 0.35,
+    "metrics": {
+      "schema_compliance": {
+        "count": 20,
+        "error_count": 0,
+        "mean": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pass_threshold": 1.0,
+        "pass_rate": 1.0
+      },
+      "severity_accuracy": {
+        "count": 20,
+        "error_count": 0,
+        "mean": 0.675,
+        "median": 0.5,
+        "min": 0.0,
+        "max": 1.0,
+        "pass_threshold": 1.0,
+        "pass_rate": 0.45
+      },
+      "faithfulness": {
+        "count": 20,
+        "error_count": 0,
+        "mean": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pass_threshold": 0.75,
+        "pass_rate": 1.0
+      },
+      "fix_actionability": {
+        "count": 20,
+        "error_count": 0,
+        "mean": 0.775,
+        "median": 0.75,
+        "min": 0.5,
+        "max": 1.0,
+        "pass_threshold": 0.75,
+        "pass_rate": 0.75
+      }
+    }
+  },
+  "by_difficulty": {
+    "easy": {
+      "num_examples": 7,
+      "overall_mean_score": 0.9018,
+      "overall_pass_rate": 0.4286,
+      "metrics": {
+        "schema_compliance": {
+          "count": 7,
+          "error_count": 0,
+          "mean": 1.0,
+          "median": 1.0,
+          "min": 1.0,
+          "max": 1.0,
+          "pass_threshold": 1.0,
+          "pass_rate": 1.0
+        },
+        "severity_accuracy": {
+          "count": 7,
+          "error_count": 0,
+          "mean": 0.7857,
+          "median": 1.0,
+          "min": 0.5,
+          "max": 1.0,
+          "pass_threshold": 1.0,
+          "pass_rate": 0.5714
+        },
+        "faithfulness": {
+          "count": 7,
+          "error_count": 0,
+          "mean": 1.0,
+          "median": 1.0,
+          "min": 1.0,
+          "max": 1.0,
+          "pass_threshold": 0.75,
+          "pass_rate": 1.0
+        },
+        "fix_actionability": {
+          "count": 7,
+          "error_count": 0,
+          "mean": 0.8214,
+          "median": 0.75,
+          "min": 0.5,
+          "max": 1.0,
+          "pass_threshold": 0.75,
+          "pass_rate": 0.8571
+        }
+      }
+    },
+    "medium": {
+      "num_examples": 7,
+      "overall_mean_score": 0.8571,
+      "overall_pass_rate": 0.2857,
+      "metrics": {
+        "schema_compliance": {
+          "count": 7,
+          "error_count": 0,
+          "mean": 1.0,
+          "median": 1.0,
+          "min": 1.0,
+          "max": 1.0,
+          "pass_threshold": 1.0,
+          "pass_rate": 1.0
+        },
+        "severity_accuracy": {
+          "count": 7,
+          "error_count": 0,
+          "mean": 0.6429,
+          "median": 0.5,
+          "min": 0.0,
+          "max": 1.0,
+          "pass_threshold": 1.0,
+          "pass_rate": 0.4286
+        },
+        "faithfulness": {
+          "count": 7,
+          "error_count": 0,
+          "mean": 1.0,
+          "median": 1.0,
+          "min": 1.0,
+          "max": 1.0,
+          "pass_threshold": 0.75,
+          "pass_rate": 1.0
+        },
+        "fix_actionability": {
+          "count": 7,
+          "error_count": 0,
+          "mean": 0.7857,
+          "median": 0.75,
+          "min": 0.5,
+          "max": 1.0,
+          "pass_threshold": 0.75,
+          "pass_rate": 0.7143
+        }
+      }
+    },
+    "hard": {
+      "num_examples": 6,
+      "overall_mean_score": 0.8229,
+      "overall_pass_rate": 0.3333,
+      "metrics": {
+        "schema_compliance": {
+          "count": 6,
+          "error_count": 0,
+          "mean": 1.0,
+          "median": 1.0,
+          "min": 1.0,
+          "max": 1.0,
+          "pass_threshold": 1.0,
+          "pass_rate": 1.0
+        },
+        "severity_accuracy": {
+          "count": 6,
+          "error_count": 0,
+          "mean": 0.5833,
+          "median": 0.5,
+          "min": 0.0,
+          "max": 1.0,
+          "pass_threshold": 1.0,
+          "pass_rate": 0.3333
+        },
+        "faithfulness": {
+          "count": 6,
+          "error_count": 0,
+          "mean": 1.0,
+          "median": 1.0,
+          "min": 1.0,
+          "max": 1.0,
+          "pass_threshold": 0.75,
+          "pass_rate": 1.0
+        },
+        "fix_actionability": {
+          "count": 6,
+          "error_count": 0,
+          "mean": 0.7083,
+          "median": 0.75,
+          "min": 0.5,
+          "max": 1.0,
+          "pass_threshold": 0.75,
+          "pass_rate": 0.6667
+        }
+      }
+    }
+  }
+}

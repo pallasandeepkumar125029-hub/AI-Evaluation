@@ -1,0 +1,782 @@
+[
+  {
+    "id": "BUG-001",
+    "difficulty": "easy",
+    "expected_severity": "high",
+    "expected_component": "auth",
+    "generation_error": null,
+    "metrics": {
+      "schema_compliance": {
+        "score": 1.0,
+        "checks": {
+          "bare_json": true,
+          "exact_keys": true,
+          "valid_severity": true,
+          "valid_repro_steps": true,
+          "valid_suggested_fix": true
+        },
+        "rationale": "All schema checks passed."
+      },
+      "severity_accuracy": {
+        "score": 1.0,
+        "predicted_severity": "high",
+        "expected_severity": "high",
+        "rationale": "Exact severity match (high)."
+      },
+      "faithfulness": {
+        "score": 1.0,
+        "raw_score": 5,
+        "hallucinations": [],
+        "rationale": "Every factual claim in the generated ticket is directly supported by the input report without any invented details."
+      },
+      "fix_actionability": {
+        "score": 0.75,
+        "raw_score": 4,
+        "rationale": "The suggested fix correctly identifies the root cause and provides actionable alternatives for aligning the environment variable name, though it misses the reference criterion's suggestion to add startup config validation or a deploy test."
+      }
+    },
+    "overall_score": 0.9375,
+    "overall_passed": true
+  },
+  {
+    "id": "BUG-002",
+    "difficulty": "easy",
+    "expected_severity": "medium",
+    "expected_component": "exports",
+    "generation_error": null,
+    "metrics": {
+      "schema_compliance": {
+        "score": 1.0,
+        "checks": {
+          "bare_json": true,
+          "exact_keys": true,
+          "valid_severity": true,
+          "valid_repro_steps": true,
+          "valid_suggested_fix": true
+        },
+        "rationale": "All schema checks passed."
+      },
+      "severity_accuracy": {
+        "score": 1.0,
+        "predicted_severity": "medium",
+        "expected_severity": "medium",
+        "rationale": "Exact severity match (medium)."
+      },
+      "faithfulness": {
+        "score": 1.0,
+        "raw_score": 5,
+        "hallucinations": [],
+        "rationale": "Every factual claim in the generated ticket, including components, reproduction steps, and suggested fix, is directly supported by the input report with no invented details."
+      },
+      "fix_actionability": {
+        "score": 1.0,
+        "raw_score": 5,
+        "rationale": "The suggested fix directly targets the root cause identified in the bug report and aligns with the reference criteria by addressing the incorrect parsing of date-only ISO strings."
+      }
+    },
+    "overall_score": 1.0,
+    "overall_passed": true
+  },
+  {
+    "id": "BUG-003",
+    "difficulty": "easy",
+    "expected_severity": "critical",
+    "expected_component": "payments",
+    "generation_error": null,
+    "metrics": {
+      "schema_compliance": {
+        "score": 1.0,
+        "checks": {
+          "bare_json": true,
+          "exact_keys": true,
+          "valid_severity": true,
+          "valid_repro_steps": true,
+          "valid_suggested_fix": true
+        },
+        "rationale": "All schema checks passed."
+      },
+      "severity_accuracy": {
+        "score": 1.0,
+        "predicted_severity": "critical",
+        "expected_severity": "critical",
+        "rationale": "Exact severity match (critical)."
+      },
+      "faithfulness": {
+        "score": 1.0,
+        "raw_score": 5,
+        "hallucinations": [],
+        "rationale": "Every factual claim in the generated ticket is directly and accurately supported by the input report without any invented details or hallucinations."
+      },
+      "fix_actionability": {
+        "score": 0.5,
+        "raw_score": 3,
+        "rationale": "The suggested fix correctly addresses the UI symptom by disabling the button during the request, but it misses the critical server-side idempotency requirement specified in the reference criteria to fully prevent duplicate charges."
+      }
+    },
+    "overall_score": 0.875,
+    "overall_passed": false
+  },
+  {
+    "id": "BUG-004",
+    "difficulty": "easy",
+    "expected_severity": "low",
+    "expected_component": "frontend-ui",
+    "generation_error": null,
+    "metrics": {
+      "schema_compliance": {
+        "score": 1.0,
+        "checks": {
+          "bare_json": true,
+          "exact_keys": true,
+          "valid_severity": true,
+          "valid_repro_steps": true,
+          "valid_suggested_fix": true
+        },
+        "rationale": "All schema checks passed."
+      },
+      "severity_accuracy": {
+        "score": 1.0,
+        "predicted_severity": "low",
+        "expected_severity": "low",
+        "rationale": "Exact severity match (low)."
+      },
+      "faithfulness": {
+        "score": 1.0,
+        "raw_score": 5,
+        "hallucinations": [],
+        "rationale": "Every factual claim, component, summary, and reproduction step in the generated ticket is directly supported by the input report with no fabricated details."
+      },
+      "fix_actionability": {
+        "score": 1.0,
+        "raw_score": 5,
+        "rationale": "The suggested fix directly targets the spelling errors identified in the bug report and matches all reference criteria with concrete action."
+      }
+    },
+    "overall_score": 1.0,
+    "overall_passed": true
+  },
+  {
+    "id": "BUG-005",
+    "difficulty": "easy",
+    "expected_severity": "low",
+    "expected_component": "cli",
+    "generation_error": null,
+    "metrics": {
+      "schema_compliance": {
+        "score": 1.0,
+        "checks": {
+          "bare_json": true,
+          "exact_keys": true,
+          "valid_severity": true,
+          "valid_repro_steps": true,
+          "valid_suggested_fix": true
+        },
+        "rationale": "All schema checks passed."
+      },
+      "severity_accuracy": {
+        "score": 0.5,
+        "predicted_severity": "medium",
+        "expected_severity": "low",
+        "rationale": "Off by 1 tier: predicted medium, expected low."
+      },
+      "faithfulness": {
+        "score": 1.0,
+        "raw_score": 5,
+        "hallucinations": [],
+        "rationale": "Every factual claim in the generated ticket, including the component, repro steps, summary, and suggested fix, is directly and accurately supported by the input report."
+      },
+      "fix_actionability": {
+        "score": 0.75,
+        "raw_score": 4,
+        "rationale": "The suggested fix correctly identifies the root cause and updates the slice to use negative indexing as specified, but it misses adding the recommended unit test for the edge case."
+      }
+    },
+    "overall_score": 0.8125,
+    "overall_passed": false
+  },
+  {
+    "id": "BUG-006",
+    "difficulty": "easy",
+    "expected_severity": "high",
+    "expected_component": "uploads",
+    "generation_error": null,
+    "metrics": {
+      "schema_compliance": {
+        "score": 1.0,
+        "checks": {
+          "bare_json": true,
+          "exact_keys": true,
+          "valid_severity": true,
+          "valid_repro_steps": true,
+          "valid_suggested_fix": true
+        },
+        "rationale": "All schema checks passed."
+      },
+      "severity_accuracy": {
+        "score": 0.5,
+        "predicted_severity": "medium",
+        "expected_severity": "high",
+        "rationale": "Off by 1 tier: predicted medium, expected high."
+      },
+      "faithfulness": {
+        "score": 1.0,
+        "raw_score": 5,
+        "hallucinations": [],
+        "rationale": "Every factual claim in the generated ticket is directly supported by the input report without any invented details."
+      },
+      "fix_actionability": {
+        "score": 0.75,
+        "raw_score": 4,
+        "rationale": "The suggested fix correctly targets the Nginx root cause by updating client_max_body_size to 50MB, but misses the secondary requirement to surface a clearer error message in the UI."
+      }
+    },
+    "overall_score": 0.8125,
+    "overall_passed": false
+  },
+  {
+    "id": "BUG-007",
+    "difficulty": "easy",
+    "expected_severity": "medium",
+    "expected_component": "search",
+    "generation_error": null,
+    "metrics": {
+      "schema_compliance": {
+        "score": 1.0,
+        "checks": {
+          "bare_json": true,
+          "exact_keys": true,
+          "valid_severity": true,
+          "valid_repro_steps": true,
+          "valid_suggested_fix": true
+        },
+        "rationale": "All schema checks passed."
+      },
+      "severity_accuracy": {
+        "score": 0.5,
+        "predicted_severity": "high",
+        "expected_severity": "medium",
+        "rationale": "Off by 1 tier: predicted high, expected medium."
+      },
+      "faithfulness": {
+        "score": 1.0,
+        "raw_score": 5,
+        "hallucinations": [],
+        "rationale": "Every factual claim in the generated ticket, including the component, error details, reproduction steps, and suggested fix, is directly supported by the input report without any invented details."
+      },
+      "fix_actionability": {
+        "score": 1.0,
+        "raw_score": 5,
+        "rationale": "The suggested fix directly targets the root cause by recommending escaping user input before passing it to new RegExp() in SearchBar.tsx, matching the reference criteria."
+      }
+    },
+    "overall_score": 0.875,
+    "overall_passed": false
+  },
+  {
+    "id": "BUG-008",
+    "difficulty": "medium",
+    "expected_severity": "medium",
+    "expected_component": "notifications",
+    "generation_error": null,
+    "metrics": {
+      "schema_compliance": {
+        "score": 1.0,
+        "checks": {
+          "bare_json": true,
+          "exact_keys": true,
+          "valid_severity": true,
+          "valid_repro_steps": true,
+          "valid_suggested_fix": true
+        },
+        "rationale": "All schema checks passed."
+      },
+      "severity_accuracy": {
+        "score": 1.0,
+        "predicted_severity": "medium",
+        "expected_severity": "medium",
+        "rationale": "Exact severity match (medium)."
+      },
+      "faithfulness": {
+        "score": 1.0,
+        "raw_score": 5,
+        "hallucinations": [],
+        "rationale": "Every factual claim in the generated ticket is directly supported by the input report without any invented details or hallucinations."
+      },
+      "fix_actionability": {
+        "score": 1.0,
+        "raw_score": 5,
+        "rationale": "The suggested fix directly addresses the root cause by covering both key elements from the reference criteria: increasing the visibility timeout and implementing idempotency checks."
+      }
+    },
+    "overall_score": 1.0,
+    "overall_passed": true
+  },
+  {
+    "id": "BUG-009",
+    "difficulty": "medium",
+    "expected_severity": "critical",
+    "expected_component": "api-gateway",
+    "generation_error": null,
+    "metrics": {
+      "schema_compliance": {
+        "score": 1.0,
+        "checks": {
+          "bare_json": true,
+          "exact_keys": true,
+          "valid_severity": true,
+          "valid_repro_steps": true,
+          "valid_suggested_fix": true
+        },
+        "rationale": "All schema checks passed."
+      },
+      "severity_accuracy": {
+        "score": 1.0,
+        "predicted_severity": "critical",
+        "expected_severity": "critical",
+        "rationale": "Exact severity match (critical)."
+      },
+      "faithfulness": {
+        "score": 1.0,
+        "raw_score": 5,
+        "hallucinations": [],
+        "rationale": "Every factual claim, component, summary detail, repro step, and suggested fix aligns directly with the input report without any invented technical details or unsupported assumptions."
+      },
+      "fix_actionability": {
+        "score": 0.75,
+        "raw_score": 4,
+        "rationale": "The suggested fix correctly targets the root cause by addressing the Cache-Control header and auditing other endpoints, but it misses the specific reference requirement to purge existing cached invoice responses immediately."
+      }
+    },
+    "overall_score": 0.9375,
+    "overall_passed": true
+  },
+  {
+    "id": "BUG-010",
+    "difficulty": "medium",
+    "expected_severity": "high",
+    "expected_component": "ci-cd",
+    "generation_error": null,
+    "metrics": {
+      "schema_compliance": {
+        "score": 1.0,
+        "checks": {
+          "bare_json": true,
+          "exact_keys": true,
+          "valid_severity": true,
+          "valid_repro_steps": true,
+          "valid_suggested_fix": true
+        },
+        "rationale": "All schema checks passed."
+      },
+      "severity_accuracy": {
+        "score": 1.0,
+        "predicted_severity": "high",
+        "expected_severity": "high",
+        "rationale": "Exact severity match (high)."
+      },
+      "faithfulness": {
+        "score": 1.0,
+        "raw_score": 5,
+        "hallucinations": [],
+        "rationale": "Every factual claim in the generated ticket is directly supported by the input report with no invented details or contradictions."
+      },
+      "fix_actionability": {
+        "score": 0.5,
+        "raw_score": 3,
+        "rationale": "The suggested fix correctly identifies the pipefail issue to prevent silent failures, but misses updating the rotated database credentials and adding monitoring or artifact size checks."
+      }
+    },
+    "overall_score": 0.875,
+    "overall_passed": false
+  },
+  {
+    "id": "BUG-011",
+    "difficulty": "medium",
+    "expected_severity": "medium",
+    "expected_component": "database",
+    "generation_error": null,
+    "metrics": {
+      "schema_compliance": {
+        "score": 1.0,
+        "checks": {
+          "bare_json": true,
+          "exact_keys": true,
+          "valid_severity": true,
+          "valid_repro_steps": true,
+          "valid_suggested_fix": true
+        },
+        "rationale": "All schema checks passed."
+      },
+      "severity_accuracy": {
+        "score": 0.5,
+        "predicted_severity": "high",
+        "expected_severity": "medium",
+        "rationale": "Off by 1 tier: predicted high, expected medium."
+      },
+      "faithfulness": {
+        "score": 1.0,
+        "raw_score": 5,
+        "hallucinations": [],
+        "rationale": "Every factual claim in the generated ticket is directly supported by the input report with no invented details or unsupported assumptions."
+      },
+      "fix_actionability": {
+        "score": 1.0,
+        "raw_score": 5,
+        "rationale": "The suggested fix directly targets the root cause by advising against wrapping the created_at column in the DATE() function, enabling the database to use the existing index as outlined in the reference criteria."
+      }
+    },
+    "overall_score": 0.875,
+    "overall_passed": false
+  },
+  {
+    "id": "BUG-012",
+    "difficulty": "medium",
+    "expected_severity": "high",
+    "expected_component": "webhooks",
+    "generation_error": null,
+    "metrics": {
+      "schema_compliance": {
+        "score": 1.0,
+        "checks": {
+          "bare_json": true,
+          "exact_keys": true,
+          "valid_severity": true,
+          "valid_repro_steps": true,
+          "valid_suggested_fix": true
+        },
+        "rationale": "All schema checks passed."
+      },
+      "severity_accuracy": {
+        "score": 0.5,
+        "predicted_severity": "medium",
+        "expected_severity": "high",
+        "rationale": "Off by 1 tier: predicted medium, expected high."
+      },
+      "faithfulness": {
+        "score": 1.0,
+        "raw_score": 5,
+        "hallucinations": [],
+        "rationale": "Every factual claim in the generated ticket is directly supported by the input report without any invented details or contradictions."
+      },
+      "fix_actionability": {
+        "score": 0.5,
+        "raw_score": 3,
+        "rationale": "The suggested fix correctly identifies the keep-alive socket reuse and ALB idle timeout as the root cause, but remains vague and fails to provide concrete remediation steps or mention retry handling as required by the criteria."
+      }
+    },
+    "overall_score": 0.75,
+    "overall_passed": false
+  },
+  {
+    "id": "BUG-013",
+    "difficulty": "medium",
+    "expected_severity": "medium",
+    "expected_component": "mobile-sync",
+    "generation_error": null,
+    "metrics": {
+      "schema_compliance": {
+        "score": 1.0,
+        "checks": {
+          "bare_json": true,
+          "exact_keys": true,
+          "valid_severity": true,
+          "valid_repro_steps": true,
+          "valid_suggested_fix": true
+        },
+        "rationale": "All schema checks passed."
+      },
+      "severity_accuracy": {
+        "score": 0.5,
+        "predicted_severity": "high",
+        "expected_severity": "medium",
+        "rationale": "Off by 1 tier: predicted high, expected medium."
+      },
+      "faithfulness": {
+        "score": 1.0,
+        "raw_score": 5,
+        "hallucinations": [],
+        "rationale": "Every factual claim in the generated ticket, including components, summary, reproduction steps, and technical root cause in the suggested fix, is directly supported by the input report."
+      },
+      "fix_actionability": {
+        "score": 1.0,
+        "raw_score": 5,
+        "rationale": "The suggested fix directly targets the root cause by recommending field-level merging and CRDTs instead of whole-document last-write-wins replacement, fully matching the reference criteria."
+      }
+    },
+    "overall_score": 0.875,
+    "overall_passed": false
+  },
+  {
+    "id": "BUG-014",
+    "difficulty": "medium",
+    "expected_severity": "low",
+    "expected_component": "analytics",
+    "generation_error": null,
+    "metrics": {
+      "schema_compliance": {
+        "score": 1.0,
+        "checks": {
+          "bare_json": true,
+          "exact_keys": true,
+          "valid_severity": true,
+          "valid_repro_steps": true,
+          "valid_suggested_fix": true
+        },
+        "rationale": "All schema checks passed."
+      },
+      "severity_accuracy": {
+        "score": 0.0,
+        "predicted_severity": "high",
+        "expected_severity": "low",
+        "rationale": "Off by 2 tiers: predicted high, expected low."
+      },
+      "faithfulness": {
+        "score": 1.0,
+        "raw_score": 5,
+        "hallucinations": [],
+        "rationale": "Every factual claim in the component, summary, and suggested fix is directly supported by the input report without any invented details."
+      },
+      "fix_actionability": {
+        "score": 0.75,
+        "raw_score": 4,
+        "rationale": "The suggested fix correctly targets the root cause involving datetime comparison issues in analytics/daily_rollup.py, though it lacks the specific recommendation to surface stale state instead of rendering 0."
+      }
+    },
+    "overall_score": 0.6875,
+    "overall_passed": false
+  },
+  {
+    "id": "BUG-015",
+    "difficulty": "hard",
+    "expected_severity": "critical",
+    "expected_component": "permissions",
+    "generation_error": null,
+    "metrics": {
+      "schema_compliance": {
+        "score": 1.0,
+        "checks": {
+          "bare_json": true,
+          "exact_keys": true,
+          "valid_severity": true,
+          "valid_repro_steps": true,
+          "valid_suggested_fix": true
+        },
+        "rationale": "All schema checks passed."
+      },
+      "severity_accuracy": {
+        "score": 0.0,
+        "predicted_severity": "medium",
+        "expected_severity": "critical",
+        "rationale": "Off by 2 tiers: predicted medium, expected critical."
+      },
+      "faithfulness": {
+        "score": 1.0,
+        "raw_score": 5,
+        "hallucinations": [],
+        "rationale": "Every factual claim in the generated ticket is directly supported by the input report without any invented details or contradictions."
+      },
+      "fix_actionability": {
+        "score": 0.5,
+        "raw_score": 3,
+        "rationale": "The suggested fix correctly points to validating invite tokens in the accept endpoint, but remains vague and misses key aspects of the reference criteria such as durable database storage for revocation state and addressing the Redis eviction policy."
+      }
+    },
+    "overall_score": 0.625,
+    "overall_passed": false
+  },
+  {
+    "id": "BUG-016",
+    "difficulty": "hard",
+    "expected_severity": "high",
+    "expected_component": "scheduler",
+    "generation_error": null,
+    "metrics": {
+      "schema_compliance": {
+        "score": 1.0,
+        "checks": {
+          "bare_json": true,
+          "exact_keys": true,
+          "valid_severity": true,
+          "valid_repro_steps": true,
+          "valid_suggested_fix": true
+        },
+        "rationale": "All schema checks passed."
+      },
+      "severity_accuracy": {
+        "score": 0.5,
+        "predicted_severity": "critical",
+        "expected_severity": "high",
+        "rationale": "Off by 1 tier: predicted critical, expected high."
+      },
+      "faithfulness": {
+        "score": 1.0,
+        "raw_score": 5,
+        "hallucinations": [],
+        "rationale": "Every factual claim in the generated ticket is directly supported by the input report with no invented details."
+      },
+      "fix_actionability": {
+        "score": 1.0,
+        "raw_score": 5,
+        "rationale": "The suggested fix directly addresses the root cause by moving external Stripe API calls outside of the database transaction and session blocks, effectively preventing connection pool exhaustion."
+      }
+    },
+    "overall_score": 0.875,
+    "overall_passed": false
+  },
+  {
+    "id": "BUG-017",
+    "difficulty": "hard",
+    "expected_severity": "medium",
+    "expected_component": "frontend-ui",
+    "generation_error": null,
+    "metrics": {
+      "schema_compliance": {
+        "score": 1.0,
+        "checks": {
+          "bare_json": true,
+          "exact_keys": true,
+          "valid_severity": true,
+          "valid_repro_steps": true,
+          "valid_suggested_fix": true
+        },
+        "rationale": "All schema checks passed."
+      },
+      "severity_accuracy": {
+        "score": 1.0,
+        "predicted_severity": "medium",
+        "expected_severity": "medium",
+        "rationale": "Exact severity match (medium)."
+      },
+      "faithfulness": {
+        "score": 1.0,
+        "raw_score": 5,
+        "hallucinations": [],
+        "rationale": "Every factual claim in the generated ticket accurately reflects the original report's description of UI desynchronization and racing API calls during rapid workspace switching, with no fabricated details."
+      },
+      "fix_actionability": {
+        "score": 0.75,
+        "raw_score": 4,
+        "rationale": "The suggested fix correctly identifies request cancellation and preventing race conditions as the core solution, though it also mentions adding a loading state as an alternative rather than strictly focusing on canceling superseded calls."
+      }
+    },
+    "overall_score": 0.9375,
+    "overall_passed": true
+  },
+  {
+    "id": "BUG-018",
+    "difficulty": "hard",
+    "expected_severity": "high",
+    "expected_component": "logging",
+    "generation_error": null,
+    "metrics": {
+      "schema_compliance": {
+        "score": 1.0,
+        "checks": {
+          "bare_json": true,
+          "exact_keys": true,
+          "valid_severity": true,
+          "valid_repro_steps": true,
+          "valid_suggested_fix": true
+        },
+        "rationale": "All schema checks passed."
+      },
+      "severity_accuracy": {
+        "score": 1.0,
+        "predicted_severity": "high",
+        "expected_severity": "high",
+        "rationale": "Exact severity match (high)."
+      },
+      "faithfulness": {
+        "score": 1.0,
+        "raw_score": 5,
+        "hallucinations": [],
+        "rationale": "Every factual claim in the component, summary, repro steps, and suggested fix is directly supported by the input report with no fabricated technical details."
+      },
+      "fix_actionability": {
+        "score": 0.75,
+        "raw_score": 4,
+        "rationale": "Targets the correct root cause by removing request.__dict__ from the logging middleware, though it misses the secondary reference criteria step to check Datadog for leaked secrets and rotate credentials."
+      }
+    },
+    "overall_score": 0.9375,
+    "overall_passed": true
+  },
+  {
+    "id": "BUG-019",
+    "difficulty": "hard",
+    "expected_severity": "critical",
+    "expected_component": "auth",
+    "generation_error": null,
+    "metrics": {
+      "schema_compliance": {
+        "score": 1.0,
+        "checks": {
+          "bare_json": true,
+          "exact_keys": true,
+          "valid_severity": true,
+          "valid_repro_steps": true,
+          "valid_suggested_fix": true
+        },
+        "rationale": "All schema checks passed."
+      },
+      "severity_accuracy": {
+        "score": 0.5,
+        "predicted_severity": "high",
+        "expected_severity": "critical",
+        "rationale": "Off by 1 tier: predicted high, expected critical."
+      },
+      "faithfulness": {
+        "score": 1.0,
+        "raw_score": 5,
+        "hallucinations": [],
+        "rationale": "Every factual claim in the component, summary, reproduction steps, and suggested fix directly aligns with the details provided in the input report without any invented technical details or unsupported assumptions."
+      },
+      "fix_actionability": {
+        "score": 0.5,
+        "raw_score": 3,
+        "rationale": "The suggested fix correctly addresses revoking keys upon deletion, but misses the crucial requirement to check user deletion status during authentication and invalidate cached auth entries to meet the 5-minute SLA."
+      }
+    },
+    "overall_score": 0.75,
+    "overall_passed": false
+  },
+  {
+    "id": "BUG-020",
+    "difficulty": "hard",
+    "expected_severity": "low",
+    "expected_component": "config",
+    "generation_error": null,
+    "metrics": {
+      "schema_compliance": {
+        "score": 1.0,
+        "checks": {
+          "bare_json": true,
+          "exact_keys": true,
+          "valid_severity": true,
+          "valid_repro_steps": true,
+          "valid_suggested_fix": true
+        },
+        "rationale": "All schema checks passed."
+      },
+      "severity_accuracy": {
+        "score": 0.5,
+        "predicted_severity": "medium",
+        "expected_severity": "low",
+        "rationale": "Off by 1 tier: predicted medium, expected low."
+      },
+      "faithfulness": {
+        "score": 1.0,
+        "raw_score": 5,
+        "hallucinations": [],
+        "rationale": "Every factual claim in the generated ticket is directly supported by the input report without any invented details or contradictions."
+      },
+      "fix_actionability": {
+        "score": 0.75,
+        "raw_score": 4,
+        "rationale": "The suggested fix correctly addresses the root cause by replacing setdefault with an explicit override for DATABASE_URL, though it omits the secondary safety assertion recommended in the criteria."
+      }
+    },
+    "overall_score": 0.8125,
+    "overall_passed": false
+  }
+]

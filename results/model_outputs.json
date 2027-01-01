@@ -1,0 +1,182 @@
+[
+  {
+    "id": "BUG-001",
+    "difficulty": "easy",
+    "expected_severity": "high",
+    "expected_component": "auth",
+    "target_model": "gemini-3.5-flash-lite",
+    "raw_output": "{\n  \"severity\": \"high\",\n  \"component\": \"auth\",\n  \"summary\": \"Password reset emails fail with 500 Internal Server Error due to a missing environment variable KeyError: 'SMTP_FROM_ADDR'.\",\n  \"repro_steps\": [\n    \"Users click 'Forgot Password'\",\n    \"POST /api/v1/auth/reset\"\n  ],\n  \"suggested_fix\": \"Update app/auth/mailer.py to read the correct environment variable name matching the Helm values (SMTP_SENDER_ADDRESS) or revert the Helm values change back to SMTP_FROM_ADDR.\"\n}",
+    "error": null
+  },
+  {
+    "id": "BUG-002",
+    "difficulty": "easy",
+    "expected_severity": "medium",
+    "expected_component": "exports",
+    "target_model": "gemini-3.5-flash-lite",
+    "raw_output": "{\n  \"severity\": \"medium\",\n  \"component\": \"dashboard\",\n  \"summary\": \"Dates in the created_at column of the dashboard CSV export are off by one day for users in UTC-5 to UTC-12 timezones.\",\n  \"repro_steps\": [\n    \"set browser timezone to America/New_York\",\n    \"open Billing -> Invoices\",\n    \"click Export CSV\"\n  ],\n  \"suggested_fix\": \"Modify the frontend date formatting logic to avoid parsing date-only ISO strings as UTC midnight via new Date() without timezone consideration, or format the date properly for the user's local timezone before export.\"\n}",
+    "error": null
+  },
+  {
+    "id": "BUG-003",
+    "difficulty": "easy",
+    "expected_severity": "critical",
+    "expected_component": "payments",
+    "target_model": "gemini-3.5-flash-lite",
+    "raw_output": "{\n  \"severity\": \"critical\",\n  \"component\": \"checkout\",\n  \"summary\": \"Checkout charges customers twice when hitting 'Pay Now' multiple times on slow mobile networks due to the button remaining enabled during the payment request.\",\n  \"repro_steps\": [\n    \"Use iOS Safari 17 on a slow mobile network.\",\n    \"Tap 'Pay Now' during the POST /api/payments/charge request.\"\n  ],\n  \"suggested_fix\": \"Disable the 'Pay Now' button immediately upon the initial tap and keep it disabled throughout the duration of the POST /api/payments/charge request to prevent duplicate submissions.\"\n}",
+    "error": null
+  },
+  {
+    "id": "BUG-004",
+    "difficulty": "easy",
+    "expected_severity": "low",
+    "expected_component": "frontend-ui",
+    "target_model": "gemini-3.5-flash-lite",
+    "raw_output": "{\n  \"severity\": \"low\",\n  \"component\": \"projects page\",\n  \"summary\": \"Typo in empty-state message on the Projects page ('No projcts found. Creat your first project.')\",\n  \"repro_steps\": [\n    \"Sign in with a brand-new account that has zero projects\",\n    \"Visit /projects\"\n  ],\n  \"suggested_fix\": \"Correct the spelling mistakes 'projcts' to 'projects' and 'Creat' to 'Create' in the empty-state screen string on the Projects page.\",\n  \"severity\": \"low\"\n}",
+    "error": null
+  },
+  {
+    "id": "BUG-005",
+    "difficulty": "easy",
+    "expected_severity": "low",
+    "expected_component": "cli",
+    "target_model": "gemini-3.5-flash-lite",
+    "raw_output": "{\n  \"severity\": \"medium\",\n  \"component\": \"cli\",\n  \"summary\": \"CLI command `acme logs --tail` prints the first N lines instead of the last N lines.\",\n  \"repro_steps\": [\n    \"Run `acme logs --tail 20` against any service with >20 log lines.\"\n  ],\n  \"suggested_fix\": \"Update cli/commands/logs.py to use `lines[-tail:]` instead of `lines[:tail]`.\"\n}",
+    "error": null
+  },
+  {
+    "id": "BUG-006",
+    "difficulty": "easy",
+    "expected_severity": "high",
+    "expected_component": "uploads",
+    "target_model": "gemini-3.5-flash-lite",
+    "raw_output": "{\n  \"severity\": \"medium\",\n  \"component\": \"nginx\",\n  \"summary\": \"File uploads larger than 10MB fail with a generic 'Network error' toast and HTTP 413 Request Entity Too Large due to Nginx size limits.\",\n  \"repro_steps\": [],\n  \"suggested_fix\": \"Update the client_max_body_size directive in the Nginx configuration to 50MB to match the Flask backend configuration and product documentation.\"\n}",
+    "error": null
+  },
+  {
+    "id": "BUG-007",
+    "difficulty": "easy",
+    "expected_severity": "medium",
+    "expected_component": "search",
+    "target_model": "gemini-3.5-flash-lite",
+    "raw_output": "{\n  \"severity\": \"high\",\n  \"component\": \"searchbar\",\n  \"summary\": \"Search box crashes the React page with a SyntaxError when typing a single open parenthesis or bracket due to unescaped user input passed directly into a regular expression.\",\n  \"repro_steps\": [\n    \"go to /search\",\n    \"type `(` in the filter input\"\n  ],\n  \"suggested_fix\": \"Escape user input properly before passing it into `new RegExp()` inside `filterItems()` in src/components/SearchBar.tsx to prevent invalid regular expression syntax errors.\"\n}",
+    "error": null
+  },
+  {
+    "id": "BUG-008",
+    "difficulty": "medium",
+    "expected_severity": "medium",
+    "expected_component": "notifications",
+    "target_model": "gemini-3.5-flash-lite",
+    "raw_output": "{\n  \"severity\": \"medium\",\n  \"component\": \"notification worker\",\n  \"summary\": \"Duplicate Slack alerts are sent when a notification job takes longer than the Redis visibility timeout due to rate limiting.\",\n  \"repro_steps\": [],\n  \"suggested_fix\": \"Increase the Redis queue visibility timeout to exceed the maximum expected job execution time under rate-limiting conditions, or implement idempotency checks for job_id processing to prevent duplicate handling.\"\n}",
+    "error": null
+  },
+  {
+    "id": "BUG-009",
+    "difficulty": "medium",
+    "expected_severity": "critical",
+    "expected_component": "api-gateway",
+    "target_model": "gemini-3.5-flash-lite",
+    "raw_output": "{\n  \"severity\": \"critical\",\n  \"component\": \"invoices\",\n  \"summary\": \"Customer saw another organization's invoice PDF due to improper CDN caching of GET /api/invoices/download\",\n  \"repro_steps\": [\n    \"Hit GET /api/invoices/download?id=inv_9281\"\n  ],\n  \"suggested_fix\": \"Update the Cache-Control header on the invoice download endpoint to prevent public caching (e.g., set to private or no-cache), ensure the CDN does not cache responses without factoring in the Authorization header or tenant ID, and audit other download endpoints for the same caching misconfiguration.\"\n}",
+    "error": null
+  },
+  {
+    "id": "BUG-010",
+    "difficulty": "medium",
+    "expected_severity": "high",
+    "expected_component": "ci-cd",
+    "target_model": "gemini-3.5-flash-lite",
+    "raw_output": "{\n  \"severity\": \"high\",\n  \"component\": \"database-backup\",\n  \"summary\": \"Nightly database backup job fails silently due to unhandled pipe failure, resulting in 20-byte empty .gz files while reporting exit code 0.\",\n  \"repro_steps\": [],\n  \"suggested_fix\": \"Add `set -o pipefail` to the backup script shell execution so that failures in `pg_dump` properly propagate through the pipe instead of being masked by `gzip`'s exit code.\"\n}",
+    "error": null
+  },
+  {
+    "id": "BUG-011",
+    "difficulty": "medium",
+    "expected_severity": "medium",
+    "expected_component": "database",
+    "target_model": "gemini-3.5-flash-lite",
+    "raw_output": "{\n  \"severity\": \"high\",\n  \"component\": \"graphql\",\n  \"summary\": \"GraphQL query userActivity times out for power users due to unindexed sequential scan caused by ORM wrapping created_at in DATE()\",\n  \"repro_steps\": [\n    \"Run GraphQL query userActivity(range: \\\"30d\\\") for power users with >50k events\"\n  ],\n  \"suggested_fix\": \"Modify the ORM query generation to avoid wrapping the created_at column in the DATE() function (e.g., using a range comparison instead of DATE(created_at) >= $2), allowing Postgres to utilize the existing index on (user_id, created_at).\"\n}",
+    "error": null
+  },
+  {
+    "id": "BUG-012",
+    "difficulty": "medium",
+    "expected_severity": "high",
+    "expected_component": "webhooks",
+    "target_model": "gemini-3.5-flash-lite",
+    "raw_output": "{\n  \"severity\": \"medium\",\n  \"component\": \"webhook delivery\",\n  \"summary\": \"Webhook deliveries to customer endpoints fail intermittently with ECONNRESET after upgrading to Node 20 when firing bursts of >20 events.\",\n  \"repro_steps\": [\n    \"Upgrade environment to Node 20.\",\n    \"Fire a burst of >20 webhook events to customer endpoints.\"\n  ],\n  \"suggested_fix\": \"Investigate keep-alive HTTP agent socket reuse and stale socket handling related to keepAliveTimeout and customer ALB idle connection drops, and check DNS configuration.\"\n}",
+    "error": null
+  },
+  {
+    "id": "BUG-013",
+    "difficulty": "medium",
+    "expected_severity": "medium",
+    "expected_component": "mobile-sync",
+    "target_model": "gemini-3.5-flash-lite",
+    "raw_output": "{\n  \"severity\": \"high\",\n  \"component\": \"offline sync\",\n  \"summary\": \"Mobile app offline sync drops task tag edits when the title is edited concurrently on the web.\",\n  \"repro_steps\": [\n    \"open task T-44 on both web and iOS\",\n    \"turn on airplane mode on iOS\",\n    \"add tag 'urgent' on iOS\",\n    \"change title on web\",\n    \"turn off airplane mode on iOS\"\n  ],\n  \"suggested_fix\": \"Replace whole-document replacement in the backend PATCH with field-level merging or use operational transformation / CRDTs instead of a blanket `updated_at` last-write-wins strategy.\"\n}",
+    "error": null
+  },
+  {
+    "id": "BUG-014",
+    "difficulty": "medium",
+    "expected_severity": "low",
+    "expected_component": "analytics",
+    "target_model": "gemini-3.5-flash-lite",
+    "raw_output": "{\n  \"severity\": \"high\",\n  \"component\": \"analytics\",\n  \"summary\": \"Nightly rollup task fails with TypeError when comparing offset-naive and offset-aware datetimes, causing dashboard widgets to drop to 0.\",\n  \"repro_steps\": [],\n  \"suggested_fix\": \"Ensure all datetime objects compared in analytics/daily_rollup.py and related cache metadata are consistently timezone-aware or normalized to offset-naive before comparison.\"\n}",
+    "error": null
+  },
+  {
+    "id": "BUG-015",
+    "difficulty": "hard",
+    "expected_severity": "critical",
+    "expected_component": "permissions",
+    "target_model": "gemini-3.5-flash-lite",
+    "raw_output": "{\n  \"severity\": \"medium\",\n  \"component\": \"invites\",\n  \"summary\": \"Revoked invite tokens are still accepting POST /api/invites/accept, leading to unexpected billing seat count increases.\",\n  \"repro_steps\": [],\n  \"suggested_fix\": \"Investigate invite token validation logic to ensure revoked tokens are properly rejected by POST /api/invites/accept.\"\n}",
+    "error": null
+  },
+  {
+    "id": "BUG-016",
+    "difficulty": "hard",
+    "expected_severity": "high",
+    "expected_component": "scheduler",
+    "target_model": "gemini-3.5-flash-lite",
+    "raw_output": "{\n  \"severity\": \"critical\",\n  \"component\": \"scheduler\",\n  \"summary\": \"prod-api p99 latency exceeds 4s due to hourly database connection pool saturation caused by holding DB connections open during synchronous Stripe API calls in reconcile_invoices\",\n  \"repro_steps\": [],\n  \"suggested_fix\": \"Refactor `reconcile_invoices` to execute external Stripe API calls outside of the database transaction and session blocks to prevent connection pool exhaustion.\"\n}",
+    "error": null
+  },
+  {
+    "id": "BUG-017",
+    "difficulty": "hard",
+    "expected_severity": "medium",
+    "expected_component": "frontend-ui",
+    "target_model": "gemini-3.5-flash-lite",
+    "raw_output": "{\n  \"severity\": \"medium\",\n  \"component\": \"workspace switcher\",\n  \"summary\": \"Rapid workspace switching causes UI desynchronization where the header shows the new workspace while the member list displays stale data from the previous workspace due to racing API responses.\",\n  \"repro_steps\": [],\n  \"suggested_fix\": \"Implement proper request cancellation for pending workspace API calls or add a loading state to prevent race conditions when switching workspaces rapidly.\"\n}",
+    "error": null
+  },
+  {
+    "id": "BUG-018",
+    "difficulty": "hard",
+    "expected_severity": "high",
+    "expected_component": "logging",
+    "target_model": "gemini-3.5-flash-lite",
+    "raw_output": "{\n  \"severity\": \"high\",\n  \"component\": \"logging middleware\",\n  \"summary\": \"Log aggregator bill increased 4x due to healthcheck log lines expanding from 200B to 18KB after a PR added request.__dict__ to logging context.\",\n  \"repro_steps\": [],\n  \"suggested_fix\": \"Remove request.__dict__ from the logging middleware context extra fields to prevent logging entire request dictionaries including potential sensitive headers and cookies.\"\n}",
+    "error": null
+  },
+  {
+    "id": "BUG-019",
+    "difficulty": "hard",
+    "expected_severity": "critical",
+    "expected_component": "auth",
+    "target_model": "gemini-3.5-flash-lite",
+    "raw_output": "{\n  \"severity\": \"high\",\n  \"component\": \"auth\",\n  \"summary\": \"Deleting a user via DELETE /admin/users/{id} does not revoke their active API keys, allowing them to continue accessing /api/v2/data.\",\n  \"repro_steps\": [\n    \"Delete a user via DELETE /admin/users/{id}\",\n    \"Make a call to /api/v2/data using the deleted user's active API key\"\n  ],\n  \"suggested_fix\": \"Update the user deletion flow in DELETE /admin/users/{id} to invalidate or revoke all active API keys associated with the user immediately upon deletion.\"\n}",
+    "error": null
+  },
+  {
+    "id": "BUG-020",
+    "difficulty": "hard",
+    "expected_severity": "low",
+    "expected_component": "config",
+    "target_model": "gemini-3.5-flash-lite",
+    "raw_output": "{\n  \"severity\": \"medium\",\n  \"component\": \"config loader\",\n  \"summary\": \"Config loader reads staging DB URL locally during pytest if DATABASE_URL is already exported in the shell.\",\n  \"repro_steps\": [\n    \"Run scripts/seed_staging.sh in the terminal\",\n    \"Run pytest\"\n  ],\n  \"suggested_fix\": \"Update conftest.py to explicitly override os.environ['DATABASE_URL'] with TEST_DB_URL instead of using setdefault, ensuring environment variables exported in the host shell do not take precedence during tests.\"\n}",
+    "error": null
+  }
+]
